@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<meta name="theme-color" content="#004030" />
+<title>DMK Russia · демонстрация</title>
+<style>
+  :root{
+    --deep:#004030;--green:#004030;--accent:#1c8f6c;--tint:#d9ece5;--wash:#eef6f3;
+    --ink:#15231d;--muted:#5e6f66;--line:#e4ebe6;--surface:#fff;--canvas:#f3f7f4;
+    --danger:#a32d2d;--gold:#8a6d1f;--blue:#2a5caa;--read:#74c0ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);line-height:1.5;
+    background:radial-gradient(120% 90% at 50% -10%,#0c6b50 0%,#024131 42%,#011f17 100%);
+    min-height:100%;
+  }
+
+  .stage{position:relative;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 20px 26px;gap:9px}
+  .stage::before{content:"";position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:min(760px,92vw);height:760px;background:radial-gradient(circle,rgba(52,170,110,.32),rgba(52,170,110,0) 60%);pointer-events:none;z-index:0}
+  .stage-cap{position:relative;z-index:1;color:#eaf5ef;text-align:center;max-width:520px}
+  .stage-cap .t{font-size:19px;font-weight:600;letter-spacing:.2px}
+  .stage-cap .s{font-size:13.5px;color:#b9d6c8;margin-top:5px}
+
+  .device{
+    position:relative;z-index:1;width:392px;height:min(800px,calc(100dvh - 205px));
+    background:#0b0b0d;border-radius:52px;padding:13px;
+    box-shadow:0 2px 0 2px #26282b inset,0 40px 90px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.4);
+  }
+  .device .glass{position:absolute;inset:13px;border-radius:40px;overflow:hidden;background:var(--canvas)}
+  .notch{position:absolute;top:13px;left:50%;transform:translateX(-50%);width:128px;height:30px;background:#0b0b0d;border-radius:0 0 18px 18px;z-index:60}
+  .notch::after{content:"";position:absolute;top:10px;right:34px;width:8px;height:8px;border-radius:50%;background:#1b2733;box-shadow:0 0 0 1px #2c3a44}
+
+  .viewport{position:absolute;left:0;right:0;top:0;bottom:62px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+  .viewport::-webkit-scrollbar{width:0;height:0}
+
+  .screen{display:none;min-height:100%;flex-direction:column}
+  .screen.on{display:flex}
+
+  .appbar{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 12px}
+  .appbar .logo{height:30px;width:auto;display:block}
+  .appbar .right{margin-left:auto;display:flex;align-items:center;gap:9px}
+  .appbar .who{font-size:12.5px;color:var(--muted);text-align:right;line-height:1.25}
+  .appbar .who b{color:var(--ink);font-weight:600;display:block;font-size:13px}
+  .avatar-sm{width:34px;height:34px;border-radius:50%;background:linear-gradient(140deg,#0a5a45,#04382b);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex:0 0 auto}
+  .carticon{position:relative;width:36px;height:36px;border-radius:10px;background:var(--wash);border:1px solid var(--line);color:var(--green);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
+  .carticon svg{width:19px;height:19px}
+  .cbadge{position:absolute;top:-5px;right:-5px;background:var(--accent);color:#fff;font-size:9.5px;font-weight:700;min-width:16px;height:16px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 3px;border:1.5px solid #fff}
+
+  .body{padding:18px 16px 24px;flex:1}
+  .h1{font-size:22px;font-weight:600;color:var(--deep);margin-bottom:3px;letter-spacing:-.2px}
+  .sub{color:var(--muted);font-size:13.5px;margin-bottom:16px}
+  .h2{font-size:16px;color:var(--deep);font-weight:600;margin:20px 0 10px}
+  .monthlbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:6px 2px 11px}
+  .muted{color:var(--muted)}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:0 1px 2px rgba(0,40,28,.04)}
+  .product{display:grid;grid-template-columns:48px 1fr auto;grid-template-rows:auto auto;column-gap:13px;row-gap:2px;align-items:center;margin-bottom:12px}
+  .icbox{grid-column:1;grid-row:1 / span 2;width:48px;height:48px;border-radius:13px;background:linear-gradient(140deg,var(--tint),#eaf6ee);color:var(--accent);display:flex;align-items:center;justify-content:center}
+  .icbox svg{width:24px;height:24px}
+  .pn{grid-column:2;grid-row:1;font-weight:600;font-size:15px;align-self:end}
+  .pv{grid-column:2;grid-row:2;font-size:12.5px;color:var(--muted);align-self:start}
+  .pr{grid-column:3;grid-row:1 / span 2;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+  .price{font-weight:700;color:var(--green);font-size:16px;white-space:nowrap}
+  .iconbtn{width:34px;height:34px;border-radius:10px;background:var(--green);color:#fff;border:0;font-size:20px;font-weight:600;line-height:1;display:flex;align-items:center;justify-content:center}
+
+  .btn{font:inherit;font-size:14px;font-weight:500;border-radius:11px;padding:12px 16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+  .btn-primary{background:var(--green);border-color:var(--green);color:#fff}
+  .btn-block{width:100%}
+  .btn-sm{padding:8px 13px;font-size:13px;border-radius:9px}
+  input,select,textarea{font:inherit;width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;margin-top:6px;color:var(--ink)}
+  .field{margin-bottom:14px}
+  .field label{font-size:13px;color:var(--muted)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  .verify{background:linear-gradient(135deg,#fff,var(--wash));border:1px solid var(--tint);border-radius:17px;padding:17px;margin-bottom:20px;display:flex;flex-direction:column;gap:13px}
+  .verify-head{display:flex;gap:13px;align-items:flex-start}
+  .verify-ic{flex:0 0 auto;width:46px;height:46px;border-radius:13px;background:#fff;border:1px solid var(--tint);color:var(--accent);display:flex;align-items:center;justify-content:center}
+  .verify-ic svg{width:23px;height:23px}
+  .verify-t{font-size:16px;font-weight:600;color:var(--deep);line-height:1.3}
+  .verify-x{font-size:13px;color:var(--muted);margin-top:3px}
+  .vrow{display:flex;gap:9px}
+  .vrow input{margin-top:0;flex:1;letter-spacing:2px;font-weight:600}
+
+  .lesson{display:grid;grid-template-columns:52px 1fr auto;column-gap:13px;row-gap:3px;align-items:center;margin-bottom:11px}
+  .lesson .thumb{grid-column:1;grid-row:1 / span 2;width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff}
+  .thumb.vid{background:linear-gradient(140deg,#0a5a45,#04382b)}
+  .thumb.pdf{background:linear-gradient(140deg,#1c8f6c,#0a5a45)}
+  .thumb svg{width:22px;height:22px}
+  .lt{grid-column:2;grid-row:1;font-weight:600;font-size:14.5px;align-self:end}
+  .lm{grid-column:2;grid-row:2;font-size:12px;color:var(--muted);align-self:start;display:flex;align-items:center;gap:6px}
+  .lstat{grid-column:3;grid-row:1;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;white-space:nowrap;height:fit-content;align-self:center}
+  .done{background:var(--tint);color:var(--green)}
+  .part{background:#faeeda;color:#85500b}
+  .new{background:#eef2f7;color:#5a6b80}
+  .lstat.act{background:var(--wash);color:var(--green);border:1px solid var(--tint)}
+  .progress{grid-column:1 / -1;grid-row:3;height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+  .progress > i{display:block;height:100%;background:var(--accent);border-radius:99px}
+
+  /* events / calendar */
+  .event{display:grid;grid-template-columns:50px 1fr auto;column-gap:12px;align-items:center;margin-bottom:11px}
+  .edate{grid-column:1;width:50px;height:56px;border-radius:12px;background:linear-gradient(150deg,var(--tint),#eaf6ee);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--green);align-self:start}
+  .edate b{font-size:19px;font-weight:700;line-height:1}
+  .edate span{font-size:10px;text-transform:uppercase;letter-spacing:.5px;margin-top:3px}
+  .einfo{grid-column:2;min-width:0}
+  .etag{display:inline-flex;font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.3px;margin-bottom:5px}
+  .etag.webinar{background:var(--tint);color:var(--green)}
+  .etag.seminar{background:#e7eef9;color:var(--blue)}
+  .etag.training{background:#eef3ee;color:var(--accent)}
+  .etag.cert{background:#f6efdc;color:var(--gold)}
+  .et{font-weight:600;font-size:14px;line-height:1.25}
+  .em{font-size:12px;color:var(--muted);margin-top:4px}
+  .eact{grid-column:3;align-self:center;text-align:right}
+  .ejoined{font-size:11.5px;font-weight:700;color:var(--green);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .ejoined svg{width:14px;height:14px}
+
+  .row{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+  .rowtop{display:flex;align-items:flex-start;gap:10px}
+  .rowtop .grow{flex:1;min-width:0}
+  .t1{font-weight:600;font-size:14.5px}
+  .t2{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .pill{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:999px;white-space:nowrap}
+  .pill-new{background:var(--tint);color:var(--green)}
+  .pill-work{background:#faeeda;color:#85500b}
+  .pill-done{background:#e3eef7;color:#1f5fa5}
+  .pill-free{background:#eef6f1;color:var(--green)}
+  .pill-gray{background:#eef1f0;color:#6b7a72}
+  .row.hl{border-color:#bfe0d0;background:#f4fbf7}
+  .ministatus{display:inline-block;font-size:10.5px;font-weight:600;color:#85500b;background:#faeeda;padding:1px 8px;border-radius:99px;margin-top:3px}
+  .ctrls{display:flex;gap:8px;margin-top:12px}
+  .ctrls .btn-sm{flex:1}
+  .stats{display:flex;gap:9px;margin-bottom:16px}
+  .stat{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:12px 13px;min-height:64px}
+  .stat .v{font-size:23px;font-weight:700;color:var(--green);line-height:1}
+  .stat .l{font-size:11.5px;color:var(--muted);margin-top:5px}
+  .codeval{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:17px;letter-spacing:1px;color:var(--deep)}
+  .notice{background:var(--wash);color:var(--green);border-radius:11px;padding:11px 13px;font-size:12.5px;margin-bottom:13px;line-height:1.45}
+  .bcast{display:flex;gap:10px;align-items:flex-start;background:#fff7e8;border:1px solid #f0e0bd;color:#7a5a12;border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.4;margin-bottom:16px}
+  .bcast svg{flex:0 0 auto;width:18px;height:18px;margin-top:1px;color:#b9892a}
+  .barbtns{display:flex;gap:9px;margin-bottom:14px}
+  .barbtns .btn{flex:1}
+
+  .between{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 16px}
+  .total{font-size:20px;font-weight:700;color:var(--green)}
+  .summ{display:flex;justify-content:space-between;padding:9px 0;font-size:14px}
+  .kv{display:flex;justify-content:space-between;padding:7px 0;font-size:13.5px}
+  .kv .k{color:var(--muted)}
+  .okmark{width:62px;height:62px;border-radius:50%;background:var(--tint);color:var(--green);display:flex;align-items:center;justify-content:center;margin:6px auto 12px}
+  .okmark svg{width:32px;height:32px}
+  .choice{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .choice span{font-size:13px;padding:8px 13px;border-radius:9px;border:1px solid var(--line);color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+  .choice span.sel{border-color:var(--green);background:var(--wash);color:var(--green);font-weight:600}
+  .choice span svg{width:15px;height:15px}
+
+  .login{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px 22px;background:radial-gradient(130% 60% at 50% 0%,#eef6f2 0%,var(--canvas) 60%)}
+  .login .lglogo{height:60px;width:auto;margin:0 auto 6px;display:block}
+  .login .tagline{text-align:center;color:var(--muted);font-size:13px;margin-bottom:24px}
+  .authcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 14px 40px rgba(0,40,28,.10)}
+
+  /* chat */
+  .chatwrap{display:flex;flex-direction:column;flex:1;min-height:0}
+  .chathead{display:flex;align-items:center;gap:11px;padding:11px 16px;background:#fff;border-bottom:1px solid var(--line)}
+  .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(140deg,#0a5a45,#04382b);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;flex:0 0 auto}
+  .avatar.grp{background:linear-gradient(140deg,#2a5caa,#173a72)}
+  .chathead .nm{font-weight:600;font-size:15px}
+  .chathead .st{font-size:12px;color:var(--accent)}
+  .stream{flex:1;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--canvas)}
+  .daysep{align-self:center;font-size:11.5px;color:var(--muted);background:#fff;border:1px solid var(--line);padding:3px 12px;border-radius:999px;margin:2px 0 6px}
+  .bubble{max-width:82%;padding:9px 12px 7px;border-radius:16px;font-size:14px;line-height:1.4}
+  .bubble .sender{font-size:11.5px;font-weight:700;margin-bottom:2px}
+  .bubble .tm{font-size:10.5px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:4px;justify-content:flex-end}
+  .bubble.in{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:5px}
+  .bubble.out{align-self:flex-end;background:var(--deep);color:#fff;border-bottom-right-radius:5px}
+  .bubble.out .tm{color:#bcd6c9}
+  .rr{color:var(--read);display:inline-flex}
+  .composer{display:flex;align-items:center;gap:9px;padding:11px 14px;background:#fff;border-top:1px solid var(--line)}
+  .composer input{margin:0;border-radius:999px;background:var(--canvas)}
+  .send{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--green);border:0;color:#fff;display:flex;align-items:center;justify-content:center}
+  .send svg{width:20px;height:20px}
+
+  /* chat list */
+  .cli{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+  .cli-main{flex:1;min-width:0}
+  .cli-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;min-width:0}
+  .cli-name{flex:1;min-width:0;font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cli-time{font-size:11px;color:var(--muted);flex:0 0 auto}
+  .cli-bot{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:2px;min-width:0}
+  .cli-msg{flex:1;min-width:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cli-badge{flex:0 0 auto;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;min-width:18px;height:18px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+
+  .appnav{position:absolute;left:0;right:0;bottom:0;z-index:30;height:62px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:stretch}
+  .appnav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#9aa8a0;font-size:10.5px;font-weight:500;position:relative;cursor:pointer}
+  .appnav a svg{width:23px;height:23px}
+  .appnav a.on{color:var(--green)}
+  .appnav a.lk{color:#c2cdc6}
+  .appnav .lockdot{position:absolute;top:8px;left:calc(50% + 6px);width:13px;height:13px;color:#b6c2bb}
+
+  .stepper{position:relative;z-index:1;display:flex;align-items:center;gap:10px;width:392px;max-width:calc(100vw - 40px);background:rgba(255,255,255,.95);border-radius:16px;padding:8px 10px;box-shadow:0 10px 30px rgba(0,20,14,.28)}
+  .stepper button{font:inherit;font-size:13.5px;font-weight:500;border:1px solid var(--line);background:#fff;border-radius:11px;padding:9px 14px;color:var(--ink);display:flex;align-items:center;gap:5px;cursor:pointer}
+  .stepper button.nx{background:var(--green);border-color:var(--green);color:#fff}
+  .stepper button:disabled{opacity:.4;cursor:default}
+  .stepinfo{flex:1;text-align:center;line-height:1.2;min-width:0}
+  .stepinfo b{display:block;color:var(--deep);font-size:12.5px;font-weight:600;line-height:1.2}
+  .stepinfo .demo{font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
+
+  .tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.4px;text-transform:uppercase;margin-bottom:9px}
+  .tag::before{content:"";width:16px;height:2px;background:var(--accent);border-radius:2px}
+
+  @media (min-width:601px){
+    .appbar{padding-top:40px}
+    .login{padding-top:46px}
+    .chathead{padding-top:40px}
+  }
+  @media (max-width:600px){
+    body{background:var(--canvas)}
+    .stage{padding:0;gap:0;min-height:100dvh}
+    .stage::before{display:none}
+    .stage-cap{display:none}
+    .device{flex:1;width:100%;min-height:0;border-radius:0;padding:0;background:var(--canvas);box-shadow:none}
+    .device .glass{position:static;inset:auto;border-radius:0;height:100%}
+    .notch{display:none}
+    .viewport{position:absolute;left:0;right:0;top:0;bottom:62px}
+    .stepper{width:100%;max-width:none;border-radius:0;background:#0b1411;box-shadow:0 -6px 18px rgba(0,0,0,.25);padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 10px);gap:12px}
+    .stepper button{background:#1c2a24;border-color:#2c3c34;color:#eaf5ef}
+    .stepper button.nx{background:var(--accent);border-color:var(--accent);color:#04241b}
+    .stepper button:disabled{opacity:.35}
+    .stepinfo b{color:#fff}
+    .stepinfo .demo{color:#7fa394}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div class="stage-cap">
+    <div class="t">DMK Russia · единая платформа для специалистов</div>
+    <div class="s">Демонстрация интерфейса</div>
+  </div>
+
+  <div class="device">
+    <div class="notch"></div>
+    <div class="glass">
+      <div class="viewport" id="vp">
+
+        <!-- 0. START: code-first entry, no registration -->
+        <section class="screen on" data-title="Вход по коду" data-role="none">
+          <div class="login">
+            <img class="lglogo" src="assets/dmk-logo.png" alt="DMK · Danné Montague-King" />
+            <div class="tagline">Закрытая платформа для специалистов DMK</div>
+            <div class="authcard">
+              <div class="h1" style="font-size:20px">Вход по коду</div>
+              <div class="sub" style="margin-bottom:14px">Введите код, который выдал ваш менеджер DMK. Регистрироваться и вписывать данные не нужно.</div>
+              <div class="field"><label>Код от DMK</label><input value="DMK-4K9F2T" readonly style="letter-spacing:2px;font-weight:600"></div>
+              <button class="btn btn-primary btn-block" onclick="go(2)">Продолжить</button>
+              <div class="sub" style="text-align:center;margin:15px 0 0">Без кода можно <b style="color:var(--green);cursor:pointer" onclick="go(1)">смотреть обучение и мероприятия</b></div>
+              <div class="sub" style="text-align:center;margin:9px 0 0;font-size:12px;color:#9aa8a0">Заходили раньше? На новом телефоне вход по номеру и паролю.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1. GUEST: no code yet, only lessons + calendar -->
+        <section class="screen" data-title="Без кода" data-role="cos" data-active="lessons" data-locked="catalog,calendar,chat">
+          <div class="appbar">
+            <img class="logo" src="assets/dmk-logo.png" alt="DMK" />
+            <div class="right"><div class="who"><b>Гость</b><span class="ministatus">без кода</span></div><span class="avatar-sm" style="background:#b7c2bb">?</span></div>
+          </div>
+          <div class="body">
+            <div class="verify">
+              <div class="verify-head">
+                <div class="verify-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+                <div>
+                  <div class="verify-t">Введите код косметолога DMK</div>
+                  <div class="verify-x">Без кода открыт раздел обучения. Чтобы видеть каталог, цены, мероприятия и оформлять заказы, введите код, который выдал ваш менеджер DMK.</div>
+                </div>
+              </div>
+              <div class="vrow"><input value="DMK-4K9F2T" readonly><button class="btn btn-primary" onclick="go(2)">Подтвердить</button></div>
+            </div>
+            <div class="tag">Доступно без кода</div>
+            <div class="h1" style="font-size:20px">Обучение</div>
+            <div class="sub">Протоколы и видеоуроки DMK. Открыты всем специалистам.</div>
+            <div class="card lesson">
+              <div class="thumb pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+              <div class="lt">Энзимная терапия. Базовый протокол</div>
+              <div class="lm">PDF · 8 страниц</div>
+              <span class="lstat act">Открыть</span>
+            </div>
+            <div class="card lesson">
+              <div class="thumb vid"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+              <div class="lt">Работа с акне: разбор процедуры</div>
+              <div class="lm">Видео · 12 мин</div>
+              <span class="lstat act">Смотреть</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. CODE CONFIRMATION: identity is pulled from the code -->
+        <section class="screen" data-title="Подтверждение по коду" data-role="none">
+          <div class="login">
+            <img class="lglogo" src="assets/dmk-logo.png" alt="DMK · Danné Montague-King" />
+            <div class="authcard">
+              <div style="text-align:center"><span class="tag" style="margin:0 0 10px">Код принят</span></div>
+              <div class="h1" style="font-size:20px;text-align:center">Это вы?</div>
+              <div class="sub" style="text-align:center;margin-bottom:16px">Данные привязаны к вашему коду. Вписывать ничего не нужно.</div>
+              <div class="card" style="margin-bottom:16px;padding:4px 15px">
+                <div class="kv"><span class="k">Имя</span><span style="font-weight:600;color:var(--ink)">Мария Соколова</span></div>
+                <div class="kv"><span class="k">Филиал</span><span>Москва</span></div>
+                <div class="kv"><span class="k">Менеджер</span><span>Ольга Петрова</span></div>
+                <div class="kv"><span class="k">Телефон</span><span>+7 *** *** ** 02</span></div>
+              </div>
+              <div class="field"><label>Придумайте пароль для входа</label><input type="password" placeholder="Не меньше 8 символов" readonly></div>
+              <button class="btn btn-primary btn-block" onclick="go(3)">Да, это я</button>
+              <div class="sub" style="text-align:center;margin:13px 0 0">Это не вы? <b style="color:var(--danger);cursor:pointer">Сообщить менеджеру</b></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. CATALOG -->
+        <section class="screen" data-title="Каталог" data-role="cos" data-active="catalog">
+          <div class="appbar">
+            <img class="logo" src="assets/dmk-logo.png" alt="DMK" />
+            <div class="right"><div class="who"><b>Мария Соколова</b>филиал Москва</div>
+              <button class="carticon" onclick="go(4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="cbadge">4</span></button>
+              <span class="avatar-sm">МС</span></div>
+          </div>
+          <div class="body">
+            <div class="h1">Каталог</div>
+            <div class="sub">Актуальные цены для филиала Москва. Статус подтверждён.</div>
+            <div class="card product"><div class="icbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s6 6.3 6 10.3a6 6 0 0 1-12 0c0-4 6-10.3 6-10.3z"/></svg></div><div class="pn">Acu-Klenz</div><div class="pv">Очищающий гель · 180&nbsp;мл</div><div class="pr"><span class="price">3 900 ₽</span><button class="iconbtn" onclick="go(4)">+</button></div></div>
+            <div class="card product"><div class="icbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="20" rx="2"/><path d="M8 7h8"/></svg></div><div class="pn">Beta Gel</div><div class="pv">Гель с витамином B3 · 30&nbsp;мл</div><div class="pr"><span class="price">5 600 ₽</span><button class="iconbtn" onclick="go(4)">+</button></div></div>
+            <div class="card product"><div class="icbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M8 8V5h8v3"/></svg></div><div class="pn">Crème Citrique</div><div class="pv">Крем с витамином C · 50&nbsp;г</div><div class="pr"><span class="price">6 100 ₽</span><button class="iconbtn" onclick="go(4)">+</button></div></div>
+            <div class="card product"><div class="icbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v5l2 2v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9l2-2z"/><circle cx="12" cy="14" r="1.6"/></svg></div><div class="pn">Super Serum</div><div class="pv">Сыворотка с ДМАЭ · 30&nbsp;мл</div><div class="pr"><span class="price">9 800 ₽</span><button class="iconbtn" onclick="go(4)">+</button></div></div>
+          </div>
+        </section>
+
+        <!-- 3. CART -->
+        <section class="screen" data-title="Оформление заказа" data-role="cos" data-active="catalog">
+          <div class="appbar">
+            <img class="logo" src="assets/dmk-logo.png" alt="DMK" />
+            <div class="right"><div class="who"><b>Мария Соколова</b>филиал Москва</div>
+              <button class="carticon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="cbadge">4</span></button>
+              <span class="avatar-sm">МС</span></div>
+          </div>
+          <div class="body">
+            <div class="h1">Оформление заказа</div>
+            <div class="sub">Филиал Москва · менеджер Ольга</div>
+            <div class="card" style="margin-bottom:12px;padding:6px 15px">
+              <div class="summ" style="border-bottom:1px solid var(--line)"><span><b>Acu-Klenz</b> · 4 шт</span><span>15 600 ₽</span></div>
+              <div class="summ" style="border-bottom:1px solid var(--line)"><span><b>Beta Gel</b> · 8 шт</span><span>44 800 ₽</span></div>
+              <div class="summ" style="border-bottom:1px solid var(--line)"><span><b>Crème Citrique</b> · 2 шт</span><span>12 200 ₽</span></div>
+              <div class="summ"><span><b>Super Serum</b> · 3 шт</span><span>29 400 ₽</span></div>
+            </div>
+            <div class="between"><span class="muted">Итого</span><span class="total">102 000 ₽</span></div>
+            <div class="card">
+              <div class="field" style="margin-bottom:12px"><label>Способ получения</label>
+                <div class="choice">
+                  <span class="sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Курьер</span>
+                  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>Самовывоз</span>
+                </div>
+              </div>
+              <div class="field"><label>Адрес доставки</label><input value="Москва, ул. Арбат, д. 20" readonly></div>
+              <div class="grid2">
+                <div class="field"><label>Дата</label><input value="26 июня" readonly></div>
+                <div class="field"><label>Удобное время</label><input value="с 12:00 до 15:00" readonly></div>
+              </div>
+              <div class="field"><label>Комментарий</label><input value="Позвоните за час до доставки" readonly></div>
+              <button class="btn btn-primary btn-block" onclick="go(5)">Подтвердить заказ</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. ORDER CONFIRMED -->
+        <section class="screen" data-title="Заказ оформлен" data-role="cos" data-active="catalog">
+          <div class="appbar">
+            <img class="logo" src="assets/dmk-logo.png" alt="DMK" />
+            <div class="right"><div class="who"><b>Мария Соколова</b>филиал Москва</div>
+              <button class="carticon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></button>
+              <span class="avatar-sm">МС</span></div>
+          </div>
+          <div class="body">
+            <div class="okmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <div style="text-align:center;margin-bottom:18px"><div class="h1" style="margin-bottom:2px">Заказ №1043 оформлен</div><div class="sub" style="margin:0">Заказ уже у вашего менеджера</div></div>
+            <div class="card" style="margin-bottom:12px;padding:6px 15px">
+              <div class="summ" style="border-bottom:1px solid var(--line)"><span>Acu-Klenz × 4</span><span>15 600 ₽</span></div>
+              <div class="summ" style="border-bottom:1px solid var(--line)"><span>Beta Gel × 8</span><span>44 800 ₽</span></div>
+              <div class="summ" style="border-bottom:1px solid var(--line)"><span>Crème Citrique × 2</span><span>12 200 ₽</span></div>
+              <div class="summ"><span>Super Serum × 3</span><span>29 400 ₽</span></div>
+              <div class="summ" style="border-top:1px solid var(--line)"><span class="muted">Итого</span><span class="total" style="font-size:17px">102 000 ₽</span></div>
+            </div>
+            <div class="card">
+              <div class="kv"><span class="k">Статус</span><span><span class="pill pill-new">Новый</span></span></div>
+              <div class="kv"><span class="k">Получение</span><span>Курьер</span></div>
+              <div class="kv"><span class="k">Дата и время</span><span>26 июня, 12:00–15:00</span></div>
+              <div class="kv"><span class="k">Адрес</span><span>Москва, ул. Арбат, д. 20</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. LESSONS -->
+        <section class="screen" data-title="Обучение и протоколы" data-role="cos" data-active="lessons">
+          <div class="appbar">
+            <img class="logo" src="assets/dmk-logo.png" alt="DMK" />
+            <div class="right"><div class="who"><b>Мария Соколова</b>филиал Москва</div>
+              <button class="carticon" onclick="go(4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></button>
+              <span class="avatar-sm">МС</span></div>
+          </div>
+          <div class="body">
+            <div class="h1">Обучение</div>
+            <div class="sub">Протоколы и видеоуроки DMK. Прогресс сохраняется автоматически.</div>
+            <div class="card lesson"><div class="thumb pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><div class="lt">Энзимная терапия. Базовый протокол</div><div class="lm">PDF · 8 страниц</div><span class="lstat done">Пройдено</span></div>
+            <div class="card lesson"><div class="thumb vid"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div><div class="lt">Работа с акне: разбор процедуры</div><div class="lm">Видео · 12 мин · просмотрено</div><span class="lstat done">100%</span><div class="progress"><i style="width:100%"></i></div></div>
+            <div class="card lesson"><div class="thumb vid"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div><div class="lt">Постпроцедурный уход</div><div class="lm">Видео · 8 мин · в процессе</div><span class="lstat part">40%</span><div class="progress"><i style="width:40%"></i></div></div>
+            <div class="card lesson"><div class="thumb pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><div class="lt">Пигментация и осветление</div><div class="lm">PDF · 6 страниц</div><span class="lstat new">Не начато</span></div>
+          </div>
+        </section>
+
+        <!-- 6. CALENDAR / EVENTS (cosmetologist) -->
+        <section class="screen" data-title="Календарь" data-role="cos" data-active="calendar">
+          <div class="appbar">
+            <img class="logo" src="assets/dmk-logo.png" alt="DMK" />
+            <div class="right"><div class="who"><b>Мария Соколова</b>филиал Москва</div>
+              <button class="carticon" onclick="go(4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></button>
+              <span class="avatar-sm">МС</span></div>
+          </div>
+          <div class="body">
+            <div class="h1">Календарь</div>
+            <div class="sub">Вебинары, семинары и обучение DMK. Запись прямо из приложения.</div>
+
+            <div class="bcast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><div>Напоминание: вебинар «Витамин А в DMK» в эту субботу, 27 июня, в 12:00. Не пропустите.</div></div>
+
+            <div class="monthlbl">Июнь 2026</div>
+            <div class="card event">
+              <div class="edate"><b>24</b><span>июн</span></div>
+              <div class="einfo"><span class="etag seminar">Семинар · Москва</span><div class="et">Anti-age стратегия для косметолога</div><div class="em">11:00 · Шперлинг Н.В. · участие платное</div></div>
+              <div class="eact"><button class="btn btn-primary btn-sm">Записаться</button></div>
+            </div>
+            <div class="card event">
+              <div class="edate"><b>27</b><span>июн</span></div>
+              <div class="einfo"><span class="etag webinar">Вебинар · онлайн</span><div class="et">Витамин А в DMK</div><div class="em">12:00–13:00 · Мишина А.Г. · бесплатно</div></div>
+              <div class="eact"><button class="btn btn-primary btn-sm">Записаться</button></div>
+            </div>
+
+            <div class="monthlbl">Июль 2026</div>
+            <div class="card event">
+              <div class="edate"><b style="font-size:14px">1–3</b><span>июл</span></div>
+              <div class="einfo"><span class="etag training">Обучение · СПб</span><div class="et">Начать работать с DMK</div><div class="em">3 дня · базовый курс для новых специалистов</div></div>
+              <div class="eact"><button class="btn btn-primary btn-sm">Записаться</button></div>
+            </div>
+            <div class="card event">
+              <div class="edate"><b>8</b><span>июл</span></div>
+              <div class="einfo"><span class="etag cert">Сертификация · Москва</span><div class="et">Сертификация специалиста DMK</div><div class="em">10:00 · подтверждение квалификации</div></div>
+              <div class="eact"><span class="ejoined"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Вы записаны</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. CHAT (cosmetologist with manager) -->
+        <section class="screen" data-title="Чат с менеджером" data-role="cos" data-active="chat">
+          <div class="chatwrap">
+            <div class="chathead">
+              <div class="avatar">О</div>
+              <div style="flex:1"><div class="nm">Ольга · ваш менеджер</div><div class="st">● онлайн</div></div>
+            </div>
+            <div class="stream">
+              <div class="daysep">Сегодня</div>
+              <div class="bubble in">Здравствуйте, Мария! Статус подтверждён, доступ к каталогу открыт.<div class="tm">10:24</div></div>
+              <div class="bubble out">Спасибо! Оформила заказ.<div class="tm">11:02 <span class="rr"><svg viewBox="0 0 18 12" width="16" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,6.5 4.5,10 10.5,3"/><polyline points="7.5,10 8,9.4 13.5,3"/></svg></span></div></div>
+              <div class="bubble in">Приняла, собираем. Курьер позвонит за час до доставки.<div class="tm">11:05</div></div>
+              <div class="bubble out">Отлично, спасибо!<div class="tm">11:06 <span class="rr" style="color:#a8c4b8"><svg viewBox="0 0 18 12" width="16" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,6.5 4.5,10 10.5,3"/><polyline points="7.5,10 8,9.4 13.5,3"/></svg></span></div></div>
+            </div>
+            <div class="composer"><input placeholder="Сообщение…" readonly><button class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg></button></div>
+          </div>
+        </section>
+
+        <!-- 8. MANAGER · ORDERS -->
+        <section class="screen" data-title="Менеджер · заказы" data-role="mgr" data-active="orders">
+          <div class="appbar"><img class="logo" src="assets/dmk-logo.png" alt="DMK" /><div class="right"><div class="who"><b>Ольга Петрова</b>менеджер · Москва</div><span class="avatar-sm">ОП</span></div></div>
+          <div class="body">
+            <div class="h1">Заказы</div>
+            <div class="sub">Рабочее место менеджера · филиал Москва</div>
+            <div class="card" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:14px 16px">
+              <div><div style="font-size:12px;color:var(--muted)">Оборот за месяц</div><div style="font-size:23px;font-weight:700;color:var(--green);margin-top:2px">1 240 000 ₽</div></div>
+              <div style="font-size:12.5px;font-weight:600;color:var(--green);background:var(--wash);padding:6px 11px;border-radius:99px">+12% к маю</div>
+            </div>
+            <div class="stats"><div class="stat"><div class="v">1</div><div class="l">новый</div></div><div class="stat"><div class="v">1</div><div class="l">в сборке</div></div><div class="stat"><div class="v">2</div><div class="l">всего</div></div></div>
+            <div class="row hl"><div class="rowtop"><div class="grow"><div class="t1">№1043 · Мария Соколова</div><div class="t2">4 позиции · 102 000 ₽ · только что</div></div><span class="pill pill-new">Новый</span></div><div class="ctrls"><button class="btn btn-primary btn-sm">Подтвердить</button><button class="btn btn-sm" style="color:var(--danger)">Отмена</button></div></div>
+            <div class="row"><div class="rowtop"><div class="grow"><div class="t1">№1042 · Анна Иванова</div><div class="t2">3 позиции · 20 100 ₽ · вчера</div></div><span class="pill pill-work">В сборке</span></div><div class="ctrls"><button class="btn btn-primary btn-sm">Готов к выдаче</button><button class="btn btn-sm" style="color:var(--danger)">Отмена</button></div></div>
+          </div>
+        </section>
+
+        <!-- 9. MANAGER · COSMETOLOGISTS / CODES -->
+        <section class="screen" data-title="Менеджер · косметологи" data-role="mgr" data-active="clients">
+          <div class="appbar"><img class="logo" src="assets/dmk-logo.png" alt="DMK" /><div class="right"><div class="who"><b>Ольга Петрова</b>менеджер · Москва</div><span class="avatar-sm">ОП</span></div></div>
+          <div class="body">
+            <div class="h1">Косметологи</div>
+            <div class="sub">Управление доступом · филиал Москва</div>
+            <div class="h2">Коды приглашения</div>
+            <div class="notice">Под каждого косметолога создаётся отдельный одноразовый код и передаётся лично. После ввода код закрепляется за косметологом и повторно не действует.</div>
+            <button class="btn btn-primary btn-sm" style="margin-bottom:13px">+ Создать код</button>
+            <div class="row"><div class="rowtop"><div class="grow"><div class="codeval">DMK-7H3R5T</div><div class="t2">Для: Елена Кузнецова</div></div><span class="pill pill-work">Не активирован</span></div></div>
+            <div class="row"><div class="rowtop"><div class="grow"><div class="codeval">DMK-4K9F2T</div><div class="t2">Использован · Мария Соколова</div></div><span class="pill pill-gray">Использован</span></div></div>
+            <div class="row"><div class="rowtop"><div class="grow"><div class="codeval">DMK-K7P2Q9</div><div class="t2">Использован · Анна Иванова</div></div><span class="pill pill-gray">Использован</span></div></div>
+            <div class="h2">Специалисты</div>
+            <div class="stats"><div class="stat"><div class="v">3</div><div class="l">всего</div></div><div class="stat"><div class="v">2</div><div class="l">подтверждены</div></div><div class="stat"><div class="v">1</div><div class="l">приглашена</div></div></div>
+            <div class="row"><div class="rowtop"><div class="grow"><div class="t1">Елена Кузнецова</div><div class="t2">+7 999 123 45 67 · код выдан, не активирован</div></div><span class="pill pill-work">Приглашена</span></div><div class="ctrls"><button class="btn btn-sm">Напомнить</button></div></div>
+            <div class="row"><div class="rowtop"><div class="grow"><div class="t1">Мария Соколова</div><div class="t2">+7 900 000 00 02</div></div><span class="pill pill-new">Подтверждена</span></div></div>
+            <div class="row"><div class="rowtop"><div class="grow"><div class="t1">Анна Иванова</div><div class="t2">+7 900 000 00 01</div></div><span class="pill pill-new">Подтверждена</span></div></div>
+            <div class="h2">Прогресс обучения</div>
+            <div class="row"><div class="rowtop"><div class="grow"><div class="t1">Мария Соколова</div><div class="t2">Пройдено 2 из 4 уроков</div></div><span style="color:var(--green);font-weight:700;font-size:13px">50%</span></div><div class="progress" style="margin-top:10px"><i style="width:50%"></i></div></div>
+            <div class="row"><div class="rowtop"><div class="grow"><div class="t1">Анна Иванова</div><div class="t2">Пройдено 4 из 4 уроков</div></div><span style="color:var(--green);font-weight:700;font-size:13px">100%</span></div><div class="progress" style="margin-top:10px"><i style="width:100%"></i></div></div>
+            <div class="row"><div class="rowtop"><div class="grow"><div class="t1">Елена Кузнецова</div><div class="t2">Пройдено 1 из 4 уроков</div></div><span style="color:#85500b;font-weight:700;font-size:13px">25%</span></div><div class="progress" style="margin-top:10px"><i style="width:25%"></i></div></div>
+          </div>
+        </section>
+
+        <!-- 10. MANAGER · EVENTS + REGISTRATIONS + BROADCAST -->
+        <section class="screen" data-title="Менеджер · мероприятия" data-role="mgr" data-active="events">
+          <div class="appbar"><img class="logo" src="assets/dmk-logo.png" alt="DMK" /><div class="right"><div class="who"><b>Ольга Петрова</b>менеджер · Москва</div><span class="avatar-sm">ОП</span></div></div>
+          <div class="body">
+            <div class="h1">Мероприятия</div>
+            <div class="sub">Онлайн-календарь и записи · филиал Москва</div>
+            <div class="barbtns">
+              <button class="btn btn-primary btn-sm">+ Мероприятие</button>
+              <button class="btn btn-sm"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>Рассылка</button>
+            </div>
+            <div class="monthlbl">Ближайшие</div>
+            <div class="row"><div class="rowtop"><div class="grow"><div class="t1">Витамин А в DMK</div><div class="t2">27 июня · 12:00 · вебинар, онлайн</div></div><span class="pill pill-new">Запись открыта</span></div><div class="t2" style="margin-top:9px;color:var(--green);font-weight:600">Записалось: 18</div></div>
+            <div class="row"><div class="rowtop"><div class="grow"><div class="t1">Начать работать с DMK</div><div class="t2">1–3 июля · СПб · базовый курс</div></div><span class="pill pill-work">3 дня</span></div><div class="t2" style="margin-top:9px;color:var(--green);font-weight:600">Записалось: 6</div></div>
+            <div class="row"><div class="rowtop"><div class="grow"><div class="t1">Сертификация специалиста DMK</div><div class="t2">8 июля · 10:00 · Москва</div></div><span class="pill pill-new">Запись открыта</span></div><div class="t2" style="margin-top:9px;color:var(--green);font-weight:600">Записалось: 9 · из них 1 ваш косметолог</div></div>
+          </div>
+        </section>
+
+        <!-- 11. MANAGER · CHATS LIST -->
+        <section class="screen" data-title="Менеджер · чаты" data-role="mgr" data-active="chats">
+          <div class="appbar"><img class="logo" src="assets/dmk-logo.png" alt="DMK" /><div class="right"><div class="who"><b>Ольга Петрова</b>менеджер · Москва</div><span class="avatar-sm">ОП</span></div></div>
+          <div class="body" style="padding-top:8px">
+            <div class="h1" style="margin:10px 0 4px">Чаты</div>
+            <div class="sub">Команда и клиенты · филиал Москва</div>
+            <div class="cli" onclick="go(13)">
+              <div class="avatar grp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+              <div class="cli-main"><div class="cli-top"><span class="cli-name">Менеджеры · Москва</span><span class="cli-time">14:32</span></div><div class="cli-bot"><span class="cli-msg">Дмитрий: коллеги, в субботу вебинар по Витамину А</span><span class="cli-badge">3</span></div></div>
+            </div>
+            <div class="cli">
+              <div class="avatar" style="background:linear-gradient(140deg,#2a5caa,#173a72)">И</div>
+              <div class="cli-main"><div class="cli-top"><span class="cli-name">Ирина · менеджер</span><span class="cli-time">13:08</span></div><div class="cli-bot"><span class="cli-msg">Передала тебе Марию, код ей выдала.</span></div></div>
+            </div>
+            <div class="cli">
+              <div class="avatar">МС</div>
+              <div class="cli-main"><div class="cli-top"><span class="cli-name">Мария Соколова</span><span class="cli-time">11:06</span></div><div class="cli-bot"><span class="cli-msg">Отлично, спасибо!</span></div></div>
+            </div>
+            <div class="cli">
+              <div class="avatar">АИ</div>
+              <div class="cli-main"><div class="cli-top"><span class="cli-name">Анна Иванова</span><span class="cli-time">вчера</span></div><div class="cli-bot"><span class="cli-msg">Когда привезёте заказ?</span><span class="cli-badge">1</span></div></div>
+            </div>
+            <div class="cli">
+              <div class="avatar">ЕК</div>
+              <div class="cli-main"><div class="cli-top"><span class="cli-name">Елена Кузнецова</span><span class="cli-time">вчера</span></div><div class="cli-bot"><span class="cli-msg">Здравствуйте! Хочу записаться на сертификацию</span></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 12. MANAGER · TEAM GROUP CHAT (internal messenger) -->
+        <section class="screen" data-title="Командный чат" data-role="mgr" data-active="chats">
+          <div class="chatwrap">
+            <div class="chathead">
+              <div class="avatar grp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+              <div style="flex:1"><div class="nm">Менеджеры · Москва</div><div class="st" style="color:var(--muted)">6 участников</div></div>
+            </div>
+            <div class="stream">
+              <div class="daysep">Сегодня</div>
+              <div class="bubble in"><div class="sender" style="color:var(--blue)">Ирина</div>Передала тебе Марию Соколову, код ей выдала.<div class="tm">13:08</div></div>
+              <div class="bubble out">Приняла. Введёт код и появится у меня в списке.<div class="tm">13:09 <span class="rr"><svg viewBox="0 0 18 12" width="16" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,6.5 4.5,10 10.5,3"/><polyline points="7.5,10 8,9.4 13.5,3"/></svg></span></div></div>
+              <div class="bubble in"><div class="sender" style="color:var(--gold)">Дмитрий · руководитель</div>Коллеги, в субботу вебинар по Витамину А. Разошлите своим косметологам приглашения.<div class="tm">14:32</div></div>
+            </div>
+            <div class="composer"><input placeholder="Сообщение…" readonly><button class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg></button></div>
+          </div>
+        </section>
+
+      </div><!-- /viewport -->
+
+      <nav class="appnav" id="appnav"></nav>
+
+    </div><!-- /glass -->
+  </div><!-- /device -->
+
+  <div class="stepper">
+    <button id="prev" onclick="go(cur-1)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Назад</button>
+    <div class="stepinfo"><span class="demo">Демонстрация</span><b id="stepttl"></b></div>
+    <button id="next" class="nx" onclick="go(cur+1)">Дальше<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+  </div>
+
+</div><!-- /stage -->
+
+<script>
+  var scr = Array.prototype.slice.call(document.querySelectorAll('.screen'));
+  var vp = document.getElementById('vp');
+  var appnav = document.getElementById('appnav');
+  var stepttl = document.getElementById('stepttl');
+  var stepdemo = document.querySelector('.stepinfo .demo');
+  var prevB = document.getElementById('prev');
+  var nextB = document.getElementById('next');
+  var cur = 0;
+
+  var ICON = {
+    grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>',
+    cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>',
+    book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.9-.9L3 21l1.9-5.6A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z"/></svg>',
+    box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
+    people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    lock:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm3 8H9V6a3 3 0 0 1 6 0z"/></svg>'
+  };
+  var TABS = {
+    cos:[{k:'catalog',l:'Каталог',i:'grid',s:3},{k:'calendar',l:'Календарь',i:'cal',s:7},{k:'lessons',l:'Обучение',i:'book',s:6},{k:'chat',l:'Чат',i:'chat',s:8}],
+    mgr:[{k:'orders',l:'Заказы',i:'box',s:9},{k:'clients',l:'Косметологи',i:'people',s:10},{k:'events',l:'Мероприятия',i:'cal',s:11},{k:'chats',l:'Чаты',i:'chat',s:12}]
+  };
+
+  function renderNav(s){
+    var role = s.dataset.role;
+    if(!role || role==='none'){ appnav.style.display='none'; return; }
+    appnav.style.display='flex';
+    var active = s.dataset.active || '';
+    var locked = (s.dataset.locked||'').split(',').filter(Boolean);
+    appnav.innerHTML = TABS[role].map(function(t){
+      var on = t.k===active;
+      var lk = locked.indexOf(t.k)>=0;
+      var cls = on?'on':(lk?'lk':'');
+      var click = (t.s!=null && !lk) ? ' onclick="go('+t.s+')"' : '';
+      var dot = lk ? '<span class="lockdot">'+ICON.lock+'</span>' : '';
+      return '<a class="'+cls+'"'+click+'>'+ICON[t.i]+dot+'<span>'+t.l+'</span></a>';
+    }).join('');
+  }
+  function go(n){
+    cur = Math.max(0, Math.min(scr.length-1, n));
+    scr.forEach(function(s,k){ s.classList.toggle('on', k===cur); });
+    var s = scr[cur];
+    renderNav(s);
+    var role = s.dataset.role;
+    stepdemo.textContent = role==='cos' ? 'Демо · косметолог' : (role==='mgr' ? 'Демо · менеджер' : 'Демонстрация');
+    stepttl.textContent = s.dataset.title + ' · ' + (cur+1) + '/' + scr.length;
+    prevB.disabled = (cur===0);
+    nextB.disabled = (cur===scr.length-1);
+    if(vp) vp.scrollTop = 0;
+  }
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight') go(cur+1);
+    if(e.key==='ArrowLeft') go(cur-1);
+  });
+  go(0);
+</script>
+</body>
+</html>
